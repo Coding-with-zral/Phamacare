@@ -21,7 +21,7 @@ describe('Footer', () => {
   });
 
   it('renders the brand name', () => {
-    expect(screen.getByText('PharmaCare')).toBeInTheDocument();
+    expect(screen.getByText(/©.*PharmaCare Kenya/)).toBeInTheDocument();
   });
 
   it('has clickable shop links', () => {

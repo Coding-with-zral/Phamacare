@@ -65,8 +65,9 @@ export default function AdminDashboard() {
               value={o.status}
               onChange={(e) => updateStatus(o.id, e.target.value)}
               className="input !w-auto"
+              disabled={o.status !== 'pending' || o.payment_status !== 'unpaid'}
             >
-              {['pending', 'paid', 'processing', 'out_for_delivery', 'delivered', 'cancelled'].map((s) => (
+              {[...new Set([o.status, 'cancelled'])].map((s) => (
                 <option key={s} value={s}>
                   {s.replace(/_/g, ' ')}
                 </option>

@@ -1,7 +1,7 @@
 // Central API client. Set VITE_API_URL in a .env file (or Cloudflare Pages
 // environment variable) to point at your deployed Worker, e.g.
 // VITE_API_URL=https://pharmacare-api.<your-subdomain>.workers.dev
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8787';
+const API_URL = import.meta.env.VITE_API_URL || '';
 
 function authHeaders(): Record<string, string> {
   const token = localStorage.getItem('pharmacare_token');

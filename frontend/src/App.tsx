@@ -22,6 +22,8 @@ import BlogPost from './pages/BlogPost';
 import OrderTracking from './pages/OrderTracking';
 import Profile from './pages/Profile';
 import AdminMedicines from './pages/AdminMedicines';
+import SellOnPharmaCare from './pages/SellOnPharmaCare';
+import SellerDashboard from './pages/SellerDashboard';
 
 export default function App() {
   return (
@@ -35,6 +37,7 @@ export default function App() {
           <Route path="/cart" element={<Cart />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/sell" element={<SellOnPharmaCare />} />
           <Route path="/interactions" element={<DrugInteractionChecker />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
@@ -44,6 +47,7 @@ export default function App() {
           <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
           <Route path="/prescriptions" element={<ProtectedRoute><Prescriptions /></ProtectedRoute>} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/seller" element={<ProtectedRoute roles={['pharmacy', 'admin']}><SellerDashboard /></ProtectedRoute>} />
           <Route path="/pharmacist" element={<ProtectedRoute roles={['pharmacist', 'admin']}><PharmacistDashboard /></ProtectedRoute>} />
           <Route path="/admin" element={<ProtectedRoute roles={['admin']}><AdminDashboard /></ProtectedRoute>} />
           <Route path="/admin/inventory" element={<ProtectedRoute roles={['admin']}><AdminMedicines /></ProtectedRoute>} />

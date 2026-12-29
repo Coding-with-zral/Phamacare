@@ -11,7 +11,7 @@ export async function getMpesaAccessToken(env: any): Promise<string> {
     'https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials',
     { headers: { Authorization: `Basic ${creds}` } }
   );
-  const data = await res.json<{ access_token: string }>();
+  const data = (await res.json()) as { access_token: string };
   return data.access_token;
 }
 

@@ -48,87 +48,58 @@ pharmacare/
     └── wrangler.toml not needed — deployed via `wrangler pages deploy`
 ```
 
-## Prerequisites
+## Local review only
 
-- Node.js 18+
-- A free Cloudflare account
-- `npm install -g wrangler` (or use `npx wrangler`)
-- `wrangler login`
-
-## 1. Deploy the backend (Cloudflare Workers + D1 + R2)
+Use Node.js 22 (current LTS), and do not connect production credentials.
 
 ```bash
 cd backend
-npm install
-
-# Create the D1 database, then copy the returned database_id into wrangler.toml
-wrangler d1 create pharmacare-db
-
-# Create the R2 bucket for prescription uploads
-wrangler r2 bucket create pharmacare-prescriptions
-
-# Run the schema + seed data against your new database
-npm run db:migrate:remote
-npm run db:seed:remote
-
-# Set your JWT signing secret (any long random string)
-wrangler secret put JWT_SECRET
-
-# Deploy the API
-npm run deploy
+npm ci
+npx tsc --noEmit
+npm test
+npm run build       # Wrangler dry run, never deploys
+npm run db:migrate:local  # local D1 only, synthetic fixtures
 ```
-
-Wrangler will print your live API URL, e.g.
-`https://pharmacare-api.<your-subdomain>.workers.dev`.
-
-To promote a user to `admin` or `pharmacist` after they register, run:
-
-```bash
-wrangler d1 execute pharmacare-db --remote \
-  --command "UPDATE users SET role='admin' WHERE email='you@example.com'"
-```
-
-## 2. Deploy the frontend (Cloudflare Pages)
 
 ```bash
 cd frontend
-npm install
-cp .env.example .env
-# edit .env and set VITE_API_URL to the Worker URL from step 1
-
+npm ci
+npm test
 npm run build
-wrangler pages deploy dist --project-name=pharmacare-web
 ```
 
-Or connect the `frontend/` folder to Cloudflare Pages via the dashboard for
-automatic deploys on every git push (Build command: `npm run build`,
-Build output directory: `dist`, and add `VITE_API_URL` as an environment variable
-in the Pages project settings).
-
-## 3. Local development
-
-```bash
-# Terminal 1 — API
-cd backend && npm install && wrangler dev
-
-# Terminal 2 — frontend
-cd frontend && npm install && npm run dev
-```
-
-The Vite dev server proxies `/api` to `http://localhost:8787` automatically
-(see `frontend/vite.config.ts`).
-
-## Wiring up real M-Pesa payments
-
-`backend/src/mpesa.ts` contains a working Safaricom Daraja STK-push request.
-Get sandbox credentials at https://developer.safaricom.co.ke, set them with
-`wrangler secret put MPESA_CONSUMER_KEY` (and the other `MPESA_*` secrets), then
-call `stkPush()` from the `/api/orders` route in `index.ts` when
-`paymentMethod === 'mpesa'`, and add a callback route to receive Safaricom's
-payment confirmation webhook.
+Production rollout is explicitly blocked until the actual Cloudflare target, schema,
+migration ledger, backup/restore, privacy controls and clinical workflows have
+been reviewed. Do not connect this review branch to auto-deployments. No real
+payment or shipping provider is enabled by this release.
 
 ## Regulatory note
 
 This is a technical scaffold, not legal advice. Before going live in Kenya, confirm
 your platform's compliance with the Pharmacy and Poisons Board (PPB) requirements
 for online pharmacies, prescription verification, and controlled substances.
+
+### Security review release (not deployed)
+- Apply numbered migrations through an audited migration ledger; confirm which historical D1 migrations actually ran before any rollout. Rehearse a backup/restore and migration against synthetic data. Never execute 0006/0007 ALTER statements twice manually.
+- Migration 0003 now ignores duplicate primary IDs only, preserving existing seed rows. Migration 0007 adds independent manual-review evidence; legacy automatically verified pharmacies remain untrusted until reviewed. Admin verification endpoints are restricted to admins; an admin must independently verify the PPB license and record the evidence before setting verified=true.
+- Pharmacy-authored listings require a prescription by default; only authorized staff can classify them otherwise. Prescription checkout is paused (even with an approved, owner-scoped prescription) pending medicine- and quantity-specific pharmacist approval implementation. Uploaded files still require private storage and a reviewed pharmacist access/retention process.
+- Seller order detail and list intentionally omit customer addresses, names and prescription information. Pending order requests do not take payments or initiate delivery. No live payment or fulfilment is enabled; payment references are preferences only.
+- Do not merge or deploy until the Cloudflare target variant, production schema and migration ledger have been independently reconciled and the health-data/privacy review is complete.
+
+### Separate Cloudflare static Worker target: phamacare
+The root `wrangler.jsonc` config belongs to the separate static-only Worker,
+`phamacare` (not the `pharmacare-api` backend and not Pages). It serves only the
+compiled `frontend/dist` directory, with SPA fallback. It has no D1, R2 or API
+binding. The custom build refuses to proceed unless `VITE_API_URL` is set to an
+explicit HTTPS origin. Only configure the reviewed backend after its schema,
+licenses and privacy checks have been approved; this branch is not a deployment.
+
+For a local, credential-free synthetic build/dry run only:
+
+```bash
+npm --prefix backend ci
+npm --prefix frontend ci
+VITE_API_URL=https://api.example.invalid WRANGLER_SEND_METRICS=false   backend/node_modules/.bin/wrangler deploy --dry-run --config wrangler.jsonc
+```
+
+The example.invalid URL deliberately does not resolve and is not a live service.
