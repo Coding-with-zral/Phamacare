@@ -18,7 +18,7 @@ const EMPTY_FORM = {
   description: '',
   uses: '',
   dosageInstructions: '',
-  requiresPrescription: false,
+  requiresPrescription: true,
   imageUrl: '',
 };
 
@@ -190,6 +190,13 @@ export default function SellerDashboard() {
     );
   }
 
+  if (!pharmacy.verified || !pharmacy.verification_reviewed_at) {
+    return <div className="max-w-[1200px] mx-auto px-4 py-8"><div className="bg-white rounded shadow-sm p-6">
+      <h1 className="text-xl font-bold">License verification pending</h1>
+      <p>Your pharmacy must be manually reviewed before listing medicines or accessing customer orders.</p>
+    </div></div>;
+  }
+
   return (
     <div className="max-w-[1200px] mx-auto px-4 py-6 space-y-4">
       {/* Header banner */}
@@ -238,7 +245,7 @@ export default function SellerDashboard() {
           { label: 'Listed Medicines', value: stats.listedCount.toLocaleString() },
           { label: 'Units in Stock', value: stats.totalStock.toLocaleString() },
           { label: 'Customer Orders', value: stats.orderCount.toLocaleString() },
-          { label: 'Gross Sales', value: `KSh ${Math.round(stats.totalSales).toLocaleString()}` },
+          { label: 'Pending Order Value', value: `KSh ${Math.round(stats.totalSales).toLocaleString()}` },
         ].map((kpi) => (
           <div key={kpi.label} className="bg-white rounded shadow-sm p-4">
             <p className="text-xs text-jumia-muted font-medium">{kpi.label}</p>
@@ -389,7 +396,6 @@ export default function SellerDashboard() {
                   <thead>
                     <tr className="border-b border-mist text-xs uppercase tracking-wider text-jumia-muted">
                       <th className="py-2.5 pr-3">Order</th>
-                      <th className="py-2.5 px-3">Customer</th>
                       <th className="py-2.5 px-3">Item</th>
                       <th className="py-2.5 px-3 text-right">Qty</th>
                       <th className="py-2.5 px-3 text-right">Line Total</th>
@@ -401,10 +407,6 @@ export default function SellerDashboard() {
                       <tr key={`${o.order_id}-${idx}`}>
                         <td className="py-3 pr-3 font-mono text-xs text-ink">
                           #{String(o.order_id).slice(-8).toUpperCase()}
-                        </td>
-                        <td className="py-3 px-3 text-xs">
-                          <p className="font-semibold text-ink">{o.customer_name}</p>
-                          <p className="text-jumia-muted truncate max-w-[200px]">{o.delivery_address}</p>
                         </td>
                         <td className="py-3 px-3 text-xs font-medium text-ink">
                           {o.brand_name} {o.strength || ''}
@@ -611,15 +613,7 @@ export default function SellerDashboard() {
                 />
               </div>
 
-              <label className="flex items-center gap-2 text-sm text-ink cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={form.requiresPrescription}
-                  onChange={(e) => setForm({ ...form, requiresPrescription: e.target.checked })}
-                  className="accent-clove"
-                />
-                Requires valid prescription
-              </label>
+              <p className="text-xs text-jumia-muted">New seller medicines require staff classification. Sellers cannot change prescription requirements.</p>
 
               <div className="flex justify-end gap-2 pt-2 border-t border-mist">
                 <button

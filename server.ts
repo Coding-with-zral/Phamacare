@@ -24,12 +24,7 @@ const migrationFiles = fs
   .sort();
 
 for (const file of migrationFiles) {
-  let sql = fs.readFileSync(path.join(migrationsDir, file), 'utf-8');
-  // 0003_more_prescriptions.sql repeats IDs already seeded in 0002_seed.sql
-  if (file === '0003_more_prescriptions.sql') {
-    sql = sql.replace(/INSERT INTO/gi, 'INSERT OR IGNORE INTO');
-  }
-  sqlite.exec(sql);
+  sqlite.exec(fs.readFileSync(path.join(migrationsDir, file), 'utf-8'));
 }
 
 function normalizeParam(value: any): string | number | bigint | Uint8Array | null {

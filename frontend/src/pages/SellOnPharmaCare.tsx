@@ -67,7 +67,7 @@ export default function SellOnPharmaCare() {
               Grow your pharmacy across Kenya
             </h1>
             <p className="text-sm text-ink/75 mt-2 leading-relaxed">
-              List your OTC and prescription medicines, manage stock and pricing in real time, and reach thousands of shoppers looking for trusted pharmacies.
+              Apply for manual license verification before listing medicines. Manage stock and pricing once approved.
             </p>
           </div>
 
@@ -75,7 +75,7 @@ export default function SellOnPharmaCare() {
             {[
               {
                 title: 'Easy Medicine Listings',
-                desc: 'Add prices, stock quantities, discounts, and prescription flags from one dashboard.',
+                desc: 'Manage stock, pricing and discounts after license review; medicine classification is staff-controlled.',
               },
               {
                 title: 'Your Own Storefront',
@@ -86,8 +86,8 @@ export default function SellOnPharmaCare() {
                 desc: 'See incoming customer orders containing your medicines the moment they are placed.',
               },
               {
-                title: 'Fast M-Pesa Checkout',
-                desc: 'Built for Kenya with M-Pesa, debit/credit card, and cash-on-delivery support.',
+                title: 'Pending Order Requests',
+                desc: 'Payment preferences only; payment and delivery integrations are not live.',
               },
             ].map((item) => (
               <div key={item.title} className="flex gap-3">
