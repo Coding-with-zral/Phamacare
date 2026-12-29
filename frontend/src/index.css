@@ -2,29 +2,33 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply bg-parchment text-ink font-body antialiased;
-}
+@layer base {
+  body {
+    @apply bg-parchment text-ink font-body antialiased;
+  }
 
-h1, h2, h3 {
-  font-family: "Fraunces", serif;
+  h1, h2, h3 {
+    @apply font-display tracking-tight;
+  }
 }
 
 .btn-primary {
-  @apply inline-flex items-center justify-center rounded-full bg-clove text-parchment px-6 py-3 font-medium
-         hover:bg-clove2 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-clove;
+  @apply inline-flex items-center justify-center rounded bg-clove text-white px-5 py-2.5 text-sm font-semibold
+         shadow-sm hover:bg-[#E0760C] active:scale-[0.99] transition-all duration-150
+         focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-clove;
 }
 
 .btn-secondary {
-  @apply inline-flex items-center justify-center rounded-full border border-clove text-clove px-6 py-3 font-medium
-         hover:bg-mist transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-clove;
+  @apply inline-flex items-center justify-center rounded border border-clove text-clove bg-white px-5 py-2.5 text-sm font-semibold
+         hover:bg-jumia-soft transition-colors duration-150
+         focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-clove;
 }
 
 .card {
-  @apply bg-white rounded-2xl border border-mist shadow-sm hover:shadow-md transition-shadow;
+  @apply bg-white rounded shadow-sm hover:shadow-md transition-shadow duration-150;
 }
 
 .input {
-  @apply w-full rounded-lg border border-mist bg-white px-4 py-2.5 text-ink placeholder:text-ink/40
-         focus:outline-none focus:ring-2 focus:ring-clove;
+  @apply w-full rounded border border-[#D4D4D8] bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/40
+         focus:outline-none focus:ring-2 focus:ring-clove/40 focus:border-clove;
 }

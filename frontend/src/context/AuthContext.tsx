@@ -9,11 +9,23 @@ interface User {
   role: string;
 }
 
+interface PharmacyRegistrationInput {
+  pharmacyName: string;
+  licenseNumber: string;
+  fullName: string;
+  email: string;
+  phone?: string;
+  location?: string;
+  description?: string;
+  password: string;
+}
+
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (fullName: string, email: string, password: string, phone?: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<User>;
+  register: (fullName: string, email: string, password: string, phone?: string) => Promise<User>;
+  registerPharmacy: (input: PharmacyRegistrationInput) => Promise<User>;
   logout: () => void;
 }
 
@@ -36,16 +48,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false));
   }, []);
 
-  async function login(email: string, password: string) {
+  async function login(email: string, password: string): Promise<User> {
     const data = await api.post('/api/auth/login', { email, password });
     localStorage.setItem('pharmacare_token', data.token);
     setUser(data.user);
+    return data.user;
   }
 
-  async function register(fullName: string, email: string, password: string, phone?: string) {
+  async function register(fullName: string, email: string, password: string, phone?: string): Promise<User> {
     const data = await api.post('/api/auth/register', { fullName, email, password, phone });
     localStorage.setItem('pharmacare_token', data.token);
     setUser(data.user);
+    return data.user;
+  }
+
+  async function registerPharmacy(input: PharmacyRegistrationInput): Promise<User> {
+    const data = await api.post('/api/pharmacy/register', input);
+    localStorage.setItem('pharmacare_token', data.token);
+    setUser(data.user);
+    return data.user;
   }
 
   function logout() {
@@ -54,7 +75,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ user, loading, login, register, registerPharmacy, logout }}>
+      {children}
+    </AuthContext.Provider>
   );
 }
 

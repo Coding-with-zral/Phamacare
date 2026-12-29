@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 
 vi.mock('../../context/AuthContext', () => ({
@@ -29,7 +29,7 @@ describe('Navbar', () => {
         <Navbar />
       </BrowserRouter>
     );
-    expect(screen.getByText('Shop')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /pending order requests only/i })).toHaveAttribute('href', '/shop');
   });
 
   it('shows Sign in when not authenticated', () => {
@@ -38,7 +38,8 @@ describe('Navbar', () => {
         <Navbar />
       </BrowserRouter>
     );
-    expect(screen.getByText('Sign in')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Account' }));
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
   });
 
   it('has a search input', () => {

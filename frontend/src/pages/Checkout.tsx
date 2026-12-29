@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { useCart } from '../context/CartContext';
 
@@ -7,7 +7,6 @@ export default function Checkout() {
   const { items, subtotal, refresh } = useCart();
   const navigate = useNavigate();
   const [address, setAddress] = useState('');
-  const [phone, setPhone] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('mpesa');
   const [prescriptions, setPrescriptions] = useState<any[]>([]);
   const [prescriptionId, setPrescriptionId] = useState('');
@@ -45,8 +44,8 @@ export default function Checkout() {
 
   async function placeOrder() {
     setError('');
-    if (needsRx && !prescriptionId) {
-      setError('Please select an approved prescription — this order contains prescription medicine.');
+    if (needsRx) {
+      setError('Prescription checkout is paused until medicine-specific pharmacist verification is available.');
       return;
     }
     setPlacing(true);
@@ -66,75 +65,142 @@ export default function Checkout() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-10">
-      <h1 className="font-display text-3xl font-semibold mb-8">Checkout</h1>
-
-      <div className="card p-6 mb-6">
-        <h2 className="font-medium mb-4">Delivery address</h2>
-        <textarea className="input" rows={3} placeholder="Estate, street, house/apartment number, town" value={address} onChange={(e) => setAddress(e.target.value)} />
+    <div className="max-w-[1200px] mx-auto px-4 py-6">
+      <div className="text-xs text-jumia-muted mb-3 flex items-center gap-1.5">
+        <Link to="/" className="hover:text-clove">Home</Link>
+        <span>›</span>
+        <Link to="/cart" className="hover:text-clove">Cart</Link>
+        <span>›</span>
+        <span className="text-ink font-medium">Checkout</span>
       </div>
 
-      {needsRx && (
-        <div className="card p-6 mb-6">
-          <h2 className="font-medium mb-4">Select an approved prescription</h2>
-          {prescriptions.length === 0 ? (
-            <p className="text-sm text-sienna">
-              No approved prescriptions found. <a href="/prescriptions" className="underline">Upload one</a> and wait for pharmacist approval before checking out.
-            </p>
-          ) : (
-            <select className="input" value={prescriptionId} onChange={(e) => setPrescriptionId(e.target.value)}>
-              <option value="">Select prescription…</option>
-              {prescriptions.map((p) => (
-                <option key={p.id} value={p.id}>{p.file_name} — approved</option>
+      <div className="grid lg:grid-cols-3 gap-4 items-start">
+        <div className="lg:col-span-2 space-y-4">
+          <div className="bg-white rounded shadow-sm p-5">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-ink border-b border-mist pb-2.5 mb-3">
+              1. Delivery Address
+            </h2>
+            <textarea
+              className="input"
+              rows={3}
+              placeholder="Estate, street, house/apartment number, town"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+            />
+          </div>
+
+          {needsRx && (
+            <div className="bg-white rounded shadow-sm p-5">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-ink border-b border-mist pb-2.5 mb-3">
+                2. Prescription Verification
+              </h2>
+              {prescriptions.length === 0 ? (
+                <p className="text-sm text-[#B91C1C]">
+                  Prescription checkout is paused pending medicine-specific verification.{' '}
+                  <Link to="/prescriptions" className="underline font-semibold">Upload one</Link>{' '}
+                  for review only; checkout cannot proceed yet.
+                </p>
+              ) : (
+                <select className="input" value={prescriptionId} onChange={(e) => setPrescriptionId(e.target.value)}>
+                  <option value="">Select approved prescription…</option>
+                  {prescriptions.map((p) => (
+                    <option key={p.id} value={p.id}>{p.file_name} — approved</option>
+                  ))}
+                </select>
+              )}
+            </div>
+          )}
+
+          <div className="bg-white rounded shadow-sm p-5">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-ink border-b border-mist pb-2.5 mb-3">
+              {needsRx ? '3' : '2'}. Payment Method
+            </h2>
+            <div className="space-y-2">
+              {[
+                ['mpesa', 'M-Pesa preference (payment not collected)'],
+                ['card', 'Card preference (payment not collected)'],
+                ['cod', 'Cash-on-delivery preference (delivery not arranged)'],
+              ].map(([value, label]) => (
+                <label
+                  key={value}
+                  className={`flex items-center gap-3 p-3 border rounded cursor-pointer text-sm ${
+                    paymentMethod === value ? 'border-clove bg-jumia-soft/50 font-medium' : 'border-mist'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="payment"
+                    value={value}
+                    checked={paymentMethod === value}
+                    onChange={() => setPaymentMethod(value)}
+                    className="accent-clove"
+                  />
+                  {label}
+                </label>
               ))}
-            </select>
+              <p className="text-xs text-jumia-muted">Pending order request only. No payment is collected and no delivery is initiated.</p>
+            </div>
+          </div>
+
+          <div className="bg-white rounded shadow-sm p-5">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-ink border-b border-mist pb-2.5 mb-3">
+              Coupon / Voucher Code
+            </h2>
+            <div className="flex gap-2">
+              <input
+                className="input flex-1"
+                placeholder="Enter voucher code"
+                value={couponCode}
+                onChange={(e) => setCouponCode(e.target.value)}
+              />
+              <button onClick={applyCoupon} className="btn-secondary !py-2 text-xs uppercase tracking-wide shrink-0">
+                Apply
+              </button>
+            </div>
+            {couponMsg && (
+              <p className={`text-xs font-medium mt-2 ${couponDiscount > 0 ? 'text-clove2' : 'text-[#B91C1C]'}`}>
+                {couponMsg}
+              </p>
+            )}
+            <p className="text-xs text-jumia-muted mt-2">Available codes: WELCOME10, SAVE500, PHARMA20</p>
+          </div>
+        </div>
+
+        {/* Sticky Order Summary */}
+        <aside className="bg-white rounded shadow-sm p-5 lg:sticky lg:top-28 space-y-2.5">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-ink border-b border-mist pb-2.5 mb-3">
+            Order Summary
+          </h2>
+          <div className="flex justify-between text-sm">
+            <span className="text-ink/80">Items subtotal ({items.length})</span>
+            <span className="tabular-nums font-medium">KSh {Math.round(subtotal).toLocaleString()}</span>
+          </div>
+          {couponDiscount > 0 && (
+            <div className="flex justify-between text-sm text-clove2">
+              <span>Discount ({couponDiscount}%)</span>
+              <span className="tabular-nums">-KSh {Math.round(couponAmount).toLocaleString()}</span>
+            </div>
           )}
-        </div>
-      )}
+          <div className="flex justify-between text-sm">
+            <span className="text-ink/80">Delivery fee</span>
+            <span className="tabular-nums">{deliveryFee === 0 ? 'Free' : `KSh ${deliveryFee}`}</span>
+          </div>
+          <div className="flex justify-between font-extrabold text-base text-ink border-t border-mist pt-3">
+            <span>Total</span>
+            <span className="tabular-nums">KSh {Math.round(total).toLocaleString()}</span>
+          </div>
 
-      <div className="card p-6 mb-6">
-        <h2 className="font-medium mb-4">Coupon code</h2>
-        <div className="flex gap-2">
-          <input className="input flex-1" placeholder="Enter coupon code" value={couponCode} onChange={(e) => setCouponCode(e.target.value)} />
-          <button onClick={applyCoupon} className="btn-secondary !py-2 text-sm shrink-0">Apply</button>
-        </div>
-        {couponMsg && <p className={`text-sm mt-2 ${couponDiscount > 0 ? 'text-clove2' : 'text-sienna'}`}>{couponMsg}</p>}
-        <p className="text-xs text-ink/40 mt-2">Try: WELCOME10, SAVE500, PHARMA20</p>
+          {error && <p className="text-xs text-[#B91C1C] font-medium pt-1">{error}</p>}
+
+          <button
+            onClick={placeOrder}
+            disabled={placing || !address}
+            className="btn-primary w-full uppercase tracking-wide text-xs py-3 mt-2 disabled:opacity-50"
+          >
+            {placing ? 'Placing order…' : 'Confirm Order'}
+          </button>
+        </aside>
       </div>
-
-      <div className="card p-6 mb-6">
-        <h2 className="font-medium mb-4">Payment method</h2>
-        <div className="space-y-2">
-          {[
-            ['mpesa', 'M-Pesa (STK push to your phone)'],
-            ['card', 'Debit / Credit card'],
-            ['cod', 'Cash on delivery'],
-          ].map(([value, label]) => (
-            <label key={value} className="flex items-center gap-3 p-3 border border-mist rounded-lg cursor-pointer">
-              <input type="radio" name="payment" value={value} checked={paymentMethod === value} onChange={() => setPaymentMethod(value)} />
-              {label}
-            </label>
-          ))}
-          {paymentMethod === 'mpesa' && (
-            <input className="input mt-2" placeholder="M-Pesa phone number (07XX XXX XXX)" value={phone} onChange={(e) => setPhone(e.target.value)} />
-          )}
-        </div>
-      </div>
-
-      <div className="card p-6 mb-6 space-y-2">
-        <div className="flex justify-between text-sm"><span>Subtotal</span><span>KSh {subtotal.toFixed(0)}</span></div>
-        {couponDiscount > 0 && (
-          <div className="flex justify-between text-sm text-clove2"><span>Coupon ({couponDiscount}%)</span><span>-KSh {couponAmount.toFixed(0)}</span></div>
-        )}
-        <div className="flex justify-between text-sm"><span>Delivery</span><span>{deliveryFee === 0 ? 'Free' : `KSh ${deliveryFee}`}</span></div>
-        <div className="flex justify-between font-semibold text-lg border-t border-mist pt-2"><span>Total to pay</span><span>KSh {total.toFixed(0)}</span></div>
-      </div>
-
-      {error && <p className="text-sienna mb-4">{error}</p>}
-
-      <button onClick={placeOrder} disabled={placing || !address} className="btn-primary w-full disabled:opacity-50">
-        {placing ? 'Placing order…' : 'Place order'}
-      </button>
     </div>
   );
 }
