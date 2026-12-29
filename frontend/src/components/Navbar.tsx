@@ -37,7 +37,7 @@ export default function Navbar() {
         <div className="bg-clove text-white">
           <div className="max-w-[1200px] mx-auto px-4 h-8 flex items-center justify-between text-xs font-medium gap-4">
             <Link to="/shop" className="truncate hover:underline">
-              Free delivery on orders over KSh 3,000 across Kenya · Pay easily with M-Pesa
+              Synthetic sample only · No actual purchases or delivery
             </Link>
             <div className="flex items-center gap-3 shrink-0">
               <Link to={user?.role === 'pharmacy' ? '/seller' : '/sell'} className="font-bold hover:underline whitespace-nowrap">
@@ -140,9 +140,9 @@ export default function Navbar() {
                         <p className="text-xs text-jumia-muted truncate">{user.email}</p>
                       </div>
                       <Link to="/dashboard" onClick={() => setAccountOpen(false)} className="block px-4 py-2 hover:bg-parchment hover:text-clove">My Orders</Link>
-                      <Link to="/prescriptions" onClick={() => setAccountOpen(false)} className="block px-4 py-2 hover:bg-parchment hover:text-clove">My Prescriptions</Link>
+                      <Link to="/prescriptions" onClick={() => setAccountOpen(false)} className="block px-4 py-2 hover:bg-parchment hover:text-clove">Prescription feature disabled</Link>
                       <Link to="/wishlist" onClick={() => setAccountOpen(false)} className="block px-4 py-2 hover:bg-parchment hover:text-clove">Saved Items</Link>
-                      <Link to="/profile" onClick={() => setAccountOpen(false)} className="block px-4 py-2 hover:bg-parchment hover:text-clove">Profile &amp; Addresses</Link>
+                      <Link to="/profile" onClick={() => setAccountOpen(false)} className="block px-4 py-2 hover:bg-parchment hover:text-clove">Sample profile (disabled)</Link>
                       {(user.role === 'pharmacy' || user.role === 'admin') && (
                         <Link to="/seller" onClick={() => setAccountOpen(false)} className="block px-4 py-2 font-semibold text-clove hover:bg-parchment">Seller Center</Link>
                       )}
@@ -160,7 +160,7 @@ export default function Navbar() {
                           onClick={() => { logout(); setAccountOpen(false); }}
                           className="w-full text-center py-2 text-xs font-bold uppercase tracking-wider text-clove hover:bg-jumia-soft rounded"
                         >
-                          Log out
+                          Demo session
                         </button>
                       </div>
                     </>
@@ -171,20 +171,20 @@ export default function Navbar() {
                         onClick={() => setAccountOpen(false)}
                         className="btn-primary w-full !py-2 text-xs uppercase tracking-wider"
                       >
-                        Sign in
+                        Accounts disabled
                       </Link>
                       <Link
                         to="/register"
                         onClick={() => setAccountOpen(false)}
                         className="block text-center text-xs font-medium text-clove hover:underline py-1"
                       >
-                        Create account
+                        No signup
                       </Link>
                       <div className="border-t border-mist pt-2 text-ink/80">
-                        <Link to="/prescriptions" onClick={() => setAccountOpen(false)} className="block px-1 py-1.5 hover:text-clove">Upload Prescription</Link>
+                        <Link to="/prescriptions" onClick={() => setAccountOpen(false)} className="block px-1 py-1.5 hover:text-clove">Prescription sample (locked)</Link>
                         <Link to="/sell" onClick={() => setAccountOpen(false)} className="block px-1 py-1.5 font-semibold text-clove hover:underline">Sell on PharmaCare</Link>
-                        <Link to="/interactions" onClick={() => setAccountOpen(false)} className="block px-1 py-1.5 hover:text-clove">Drug Checker</Link>
-                        <Link to="/blog" onClick={() => setAccountOpen(false)} className="block px-1 py-1.5 hover:text-clove">Health Blog</Link>
+                        <Link to="/interactions" onClick={() => setAccountOpen(false)} className="block px-1 py-1.5 hover:text-clove">Clinical feature (disabled)</Link>
+                        <Link to="/blog" onClick={() => setAccountOpen(false)} className="block px-1 py-1.5 hover:text-clove">Health advice (disabled)</Link>
                       </div>
                     </div>
                   )}
@@ -241,9 +241,9 @@ export default function Navbar() {
             <div className="py-2 space-y-2">
               <Link to="/shop" className="block hover:text-clove" onClick={() => setMobileOpen(false)}>All Medicines</Link>
               <Link to="/sell" className="block font-semibold text-clove" onClick={() => setMobileOpen(false)}>Sell on PharmaCare</Link>
-              <Link to="/prescriptions" className="block hover:text-clove" onClick={() => setMobileOpen(false)}>Upload Prescription</Link>
+              <Link to="/prescriptions" className="block hover:text-clove" onClick={() => setMobileOpen(false)}>Prescription sample (locked)</Link>
               <Link to="/interactions" className="block hover:text-clove" onClick={() => setMobileOpen(false)}>Drug Interaction Check</Link>
-              <Link to="/blog" className="block hover:text-clove" onClick={() => setMobileOpen(false)}>Health Blog</Link>
+              <Link to="/blog" className="block hover:text-clove" onClick={() => setMobileOpen(false)}>Health advice (disabled)</Link>
             </div>
             <div className="py-2 space-y-2">
               {user ? (
@@ -259,12 +259,12 @@ export default function Navbar() {
                     onClick={() => { logout(); setMobileOpen(false); }}
                     className="block text-sienna font-semibold pt-1"
                   >
-                    Log out
+                    Demo session
                   </button>
                 </>
               ) : (
                 <div className="flex gap-2 pt-1">
-                  <Link to="/login" className="btn-primary flex-1 !py-2 text-xs" onClick={() => setMobileOpen(false)}>Sign in</Link>
+                  <Link to="/login" className="btn-primary flex-1 !py-2 text-xs" onClick={() => setMobileOpen(false)}>Accounts disabled</Link>
                   <Link to="/register" className="btn-secondary flex-1 !py-2 text-xs" onClick={() => setMobileOpen(false)}>Register</Link>
                 </div>
               )}

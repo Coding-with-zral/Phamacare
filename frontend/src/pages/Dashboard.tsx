@@ -23,7 +23,7 @@ export default function Dashboard() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-10">
       <h1 className="font-display text-3xl font-semibold mb-2">Hi, {user?.fullName || user?.full_name}</h1>
-      <p className="text-ink/60 mb-8">Welcome to your PharmaCare dashboard.</p>
+      <p className="text-ink/60 mb-8">Fictional orders in this browser session only. No payments or dispatch.</p>
 
       <div className="grid md:grid-cols-4 gap-4 mb-10">
         <div className="card p-5">
@@ -35,7 +35,7 @@ export default function Dashboard() {
           <p className="text-2xl font-semibold">{orders.length}</p>
         </div>
         <Link to="/profile" className="card p-5 hover:shadow-md transition-shadow">
-          <p className="text-xs text-ink/50 mb-1">My Profile</p>
+          <p className="text-xs text-ink/50 mb-1">Sample profile (disabled)</p>
           <p className="text-2xl font-semibold">👤</p>
         </Link>
         <Link to="/wishlist" className="card p-5 hover:shadow-md transition-shadow">
@@ -44,7 +44,7 @@ export default function Dashboard() {
         </Link>
       </div>
 
-      <h2 className="font-display text-xl font-semibold mb-4">Your orders</h2>
+      <h2 className="font-display text-xl font-semibold mb-4">Sample orders</h2>
       <div className="space-y-3">
         {orders.length === 0 && <p className="text-ink/50">No orders yet.</p>}
         {orders.map((o) => (

@@ -20,6 +20,7 @@ export default function MedicineCard({ medicine }: { medicine: any }) {
   async function handleAdd(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
+    if (medicine.requires_prescription) return;
     if (!user) return navigate('/login');
     await addItem(medicine.id, 1);
     setAdded(true);
@@ -79,9 +80,9 @@ export default function MedicineCard({ medicine }: { medicine: any }) {
       {/* Unboxed quiet classification line */}
       <div className="text-[11px] font-medium mb-0.5 truncate">
         {medicine.requires_prescription ? (
-          <span className="text-[#B91C1C]">Prescription Required</span>
+          <span className="text-[#B91C1C]">Rx Sample · Locked</span>
         ) : (
-          <span className="text-clove2">OTC · In Stock</span>
+          <span className="text-clove2">Fictional Stock</span>
         )}
       </div>
 
@@ -120,19 +121,20 @@ export default function MedicineCard({ medicine }: { medicine: any }) {
 
       {/* Seller attribution */}
       <p className="text-[11px] text-jumia-muted truncate mb-2.5">
-        {medicine.pharmacy_name ? `Sold by ${medicine.pharmacy_name}` : 'PharmaCare Official'}
+        {medicine.pharmacy_name ? `Sample seller: ${medicine.pharmacy_name}` : 'PharmaCare Sample'}
       </p>
 
       {/* Crisp full-width orange CTA */}
       <button
         onClick={handleAdd}
+        disabled={Boolean(medicine.requires_prescription)}
         className={`mt-auto w-full py-2 rounded text-xs font-bold uppercase tracking-wide transition-colors duration-150 ${
           added
             ? 'bg-clove2 text-white'
             : 'bg-clove hover:bg-jumia-hover text-white shadow-sm'
         }`}
       >
-        {added ? 'Added to Cart' : 'Add to Cart'}
+        {medicine.requires_prescription ? 'Locked Sample' : added ? 'Added to Cart' : 'Add to Cart'}
       </button>
     </Link>
   );

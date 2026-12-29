@@ -7,8 +7,8 @@ import { getCategoryImage } from '../utils/productImage';
 const QUICK_ACTIONS = [
   {
     to: '/prescriptions',
-    title: 'Upload Rx',
-    subtitle: 'Pharmacist review',
+    title: 'Rx Workflow (Locked)',
+    subtitle: 'No uploads',
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -17,8 +17,8 @@ const QUICK_ACTIONS = [
   },
   {
     to: '/interactions',
-    title: 'Drug Checker',
-    subtitle: 'Safety lookup',
+    title: 'Safety feature (Locked)',
+    subtitle: 'No clinical advice',
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
@@ -28,7 +28,7 @@ const QUICK_ACTIONS = [
   {
     to: '/dashboard',
     title: 'Track Order',
-    subtitle: 'Delivery updates',
+    subtitle: 'Sample order status',
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
@@ -99,26 +99,26 @@ export default function Home() {
           <div className="absolute inset-0 bg-gradient-to-r from-[#8F3F00]/80 via-[#C25A00]/45 to-transparent" />
           <div className="absolute inset-0 flex flex-col justify-center p-6 sm:p-10 max-w-md">
             <p className="text-xs font-semibold uppercase tracking-wider text-white/90 mb-2">
-              Licensed Kenyan Pharmacy
+              Fictional pharmacy marketplace
             </p>
             <h1 className="text-2xl sm:text-4xl font-extrabold text-white leading-tight mb-3 [text-wrap:balance]">
-              Genuine Medicines, Delivered Same Day
+              Explore the PharmaCare sample marketplace
             </h1>
             <p className="text-sm text-white/90 mb-5 hidden sm:block">
-              Shop OTC essentials, upload your prescription for pharmacist review, and pay easily with M-Pesa.
+              Explore fictional stock, cart and order workflows. No medicine sales, payments, clinical advice or delivery.
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 to="/shop"
                 className="inline-flex items-center justify-center rounded bg-white text-clove hover:bg-jumia-soft px-5 py-2.5 text-sm font-bold shadow-sm transition-colors whitespace-nowrap"
               >
-                Shop Now
+                Browse Samples
               </Link>
               <Link
                 to="/prescriptions"
                 className="inline-flex items-center justify-center rounded border border-white/80 text-white hover:bg-white/15 px-4 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap"
               >
-                Upload Rx
+                Rx Workflow (Locked)
               </Link>
             </div>
           </div>
@@ -152,14 +152,14 @@ export default function Home() {
           >
             <img
               src="/images/promo_delivery_banner.jpg"
-              alt="Same-day pharmacy delivery across Kenya"
+              alt="Pharmacy marketplace pilot"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
             <div className="absolute bottom-3 left-3 right-3 text-white">
-              <p className="text-xs font-bold">Fast Delivery</p>
-              <p className="text-[11px] text-white/85">Free above KSh 3,000</p>
+              <p className="text-xs font-bold">Order Requests</p>
+              <p className="text-[11px] text-white/85">Delivery is not initiated</p>
             </div>
           </Link>
         </div>
@@ -212,7 +212,7 @@ export default function Home() {
         </section>
       )}
 
-      {/* Row 4: Popular / Featured Medicines Shelf */}
+      {/* Row 4: Popular / Sample Catalog Shelf */}
       <section className="bg-white rounded shadow-sm overflow-hidden">
         <div className="px-4 py-3 border-b border-mist flex items-center justify-between">
           <h2 className="text-base sm:text-lg font-bold text-ink">Popular in Kenya</h2>
@@ -231,8 +231,8 @@ export default function Home() {
       <section className="bg-white rounded shadow-sm px-4 py-5 grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
           {
-            title: 'Pharmacist Verified',
-            desc: 'Every Rx checked before dispatch',
+            title: 'Prescription Review',
+            desc: 'Prescription checkout paused',
             icon: (
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -240,8 +240,8 @@ export default function Home() {
             ),
           },
           {
-            title: 'Same-Day Delivery',
-            desc: 'Free delivery over KSh 3,000',
+            title: 'Delivery Not Live',
+            desc: 'No dispatch initiated',
             icon: (
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
@@ -249,8 +249,8 @@ export default function Home() {
             ),
           },
           {
-            title: 'M-Pesa & Card Pay',
-            desc: 'Fast, secure Kenya checkout',
+            title: 'Pending Order Requests',
+            desc: 'No payments collected or delivery initiated',
             icon: (
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
@@ -258,8 +258,8 @@ export default function Home() {
             ),
           },
           {
-            title: 'Discreet Packaging',
-            desc: 'Sealed & confidential orders',
+            title: 'Privacy Review',
+            desc: 'Pending review before live service',
             icon: (
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
