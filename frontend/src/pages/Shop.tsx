@@ -77,7 +77,7 @@ export default function Shop() {
               ? activePharmacy.name
               : activeCategory
                 ? activeCategory.name
-                : 'All Medicines'}
+                : 'All Sample Items'}
         </span>
       </div>
 
@@ -94,7 +94,7 @@ export default function Shop() {
                     !category ? 'bg-jumia-soft text-clove font-semibold' : 'text-ink/80 hover:bg-parchment'
                   }`}
                 >
-                  All Medicines
+                  All Sample Items
                 </button>
               </li>
               {categories.map((c) => (
@@ -117,8 +117,8 @@ export default function Shop() {
             <div className="flex flex-col gap-1.5 text-[13px]">
               {[
                 ['all', 'All Items'],
-                ['otc', 'Over-the-Counter (OTC)'],
-                ['rx', 'Prescription Required'],
+                ['otc', 'Non-Rx Samples'],
+                ['rx', 'Locked Rx Sample'],
               ].map(([val, label]) => (
                 <label key={val} className="flex items-center gap-2 cursor-pointer text-ink/80">
                   <input
@@ -174,7 +174,7 @@ export default function Shop() {
                     ? activePharmacy.name
                     : activeCategory
                       ? activeCategory.name
-                      : 'All Medicines'}
+                      : 'All Sample Items'}
               </h1>
               <p className="text-xs text-jumia-muted tabular-nums">
                 {loading ? 'Loading…' : `${filtered.length} products found`}

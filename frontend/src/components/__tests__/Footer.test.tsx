@@ -21,7 +21,7 @@ describe('Footer', () => {
   });
 
   it('renders the brand name', () => {
-    expect(screen.getByText('PharmaCare')).toBeInTheDocument();
+    expect(screen.getByText(/©.*PharmaCare Kenya/)).toBeInTheDocument();
   });
 
   it('has clickable shop links', () => {
@@ -30,8 +30,8 @@ describe('Footer', () => {
   });
 
   it('links to shop categories', () => {
-    const painLink = screen.getByText('Pain Killers');
-    expect(painLink.closest('a')).toHaveAttribute('href', '/shop?category=cat_pain_killers');
+    const painLink = screen.getByText('Sample inventory');
+    expect(painLink.closest('a')).toHaveAttribute('href', '/shop');
   });
 
   it('displays copyright', () => {

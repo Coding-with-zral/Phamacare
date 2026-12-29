@@ -7,12 +7,12 @@ export default function WishlistPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <h1 className="font-display text-3xl font-semibold mb-2">My Wishlist</h1>
-      <p className="text-ink/60 mb-8">Medicines you've saved for later.</p>
+      <p className="text-ink/60 mb-8">Fictional items saved in this session only.</p>
       {items.length === 0 ? (
         <div className="text-center py-16">
           <p className="text-4xl mb-4">🤍</p>
           <p className="text-ink/50 mb-4">Your wishlist is empty.</p>
-          <a href="/shop" className="btn-primary">Browse medicines</a>
+          <a href="/shop" className="btn-primary">Browse sample catalog</a>
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-5">

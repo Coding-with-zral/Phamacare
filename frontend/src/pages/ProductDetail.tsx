@@ -242,7 +242,7 @@ export default function ProductDetail() {
             </div>
             <div>
               <p className="font-bold text-ink">Flexible Payment</p>
-              <p className="text-jumia-muted">M-Pesa STK Push, Card, or Cash on Delivery</p>
+              <p className="text-jumia-muted">Payment preferences only; no payment collected or delivery arranged</p>
             </div>
             <Link to="/interactions" className="block pt-2 border-t border-mist font-semibold text-clove hover:underline">
               Check drug interactions →

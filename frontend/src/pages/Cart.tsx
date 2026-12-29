@@ -9,16 +9,14 @@ export default function Cart() {
   const navigate = useNavigate();
 
   const needsRx = items.some((i) => i.requires_prescription);
-  const freeDeliveryThreshold = 3000;
-  const remaining = Math.max(0, freeDeliveryThreshold - subtotal);
-  const deliveryFee = subtotal > freeDeliveryThreshold ? 0 : 200;
+  const deliveryFee = 0;
 
   return (
     <div className="max-w-[1200px] mx-auto px-4 py-6">
       {items.length === 0 ? (
         <div className="bg-white rounded shadow-sm text-center py-16 px-4">
           <p className="text-lg font-bold text-ink mb-2">Your cart is empty!</p>
-          <p className="text-sm text-jumia-muted mb-6">Browse our medicines and discover great pharmacy deals.</p>
+          <p className="text-sm text-jumia-muted mb-6">Browse the fictional inventory. No products are sold.</p>
           <Link to="/shop" className="btn-primary uppercase tracking-wide text-xs">
             Start Shopping
           </Link>
@@ -31,13 +29,7 @@ export default function Cart() {
               <h1 className="text-base font-bold text-ink">
                 Cart ({items.reduce((sum, i) => sum + i.quantity, 0)})
               </h1>
-              {remaining > 0 ? (
-                <p className="text-xs text-jumia-muted tabular-nums">
-                  Add <span className="font-bold text-clove">KSh {Math.round(remaining).toLocaleString()}</span> for free delivery
-                </p>
-              ) : (
-                <p className="text-xs font-semibold text-clove2">Free delivery unlocked!</p>
-              )}
+              <p className="text-xs text-jumia-muted">Sample cart only • no real delivery</p>
             </div>
 
             <div className="divide-y divide-mist">
@@ -110,8 +102,8 @@ export default function Cart() {
               <span className="font-bold text-ink tabular-nums">KSh {Math.round(subtotal).toLocaleString()}</span>
             </div>
             <div className="flex justify-between text-xs text-jumia-muted mb-4">
-              <span>Delivery</span>
-              <span>{deliveryFee === 0 ? 'Free' : `KSh ${deliveryFee}`}</span>
+              <span>Delivery not initiated</span>
+              <span>{deliveryFee === 0 ? 'Not applicable' : `KSh ${deliveryFee}`}</span>
             </div>
             <div className="flex justify-between text-base font-extrabold text-ink border-t border-mist pt-3 mb-4">
               <span>Total</span>
@@ -126,7 +118,7 @@ export default function Cart() {
               onClick={() => (user ? navigate('/checkout') : navigate('/login'))}
               className="btn-primary w-full uppercase tracking-wide text-xs py-3"
             >
-              Checkout (KSh {Math.round(subtotal + deliveryFee).toLocaleString()})
+              Sample checkout (KSh {Math.round(subtotal + deliveryFee).toLocaleString()})
             </button>
           </aside>
         </div>

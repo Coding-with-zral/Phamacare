@@ -9,10 +9,7 @@
     "deploy": "wrangler deploy",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:migrate:local": "wrangler d1 execute pharmacare-db --local --file=./migrations/0001_init.sql",
-    "db:migrate:remote": "wrangler d1 execute pharmacare-db --remote --file=./migrations/0001_init.sql",
-    "db:seed:local": "wrangler d1 execute pharmacare-db --local --file=./migrations/0002_seed.sql",
-    "db:seed:remote": "wrangler d1 execute pharmacare-db --remote --file=./migrations/0002_seed.sql"
+    "db:migrate:local": "wrangler d1 migrations apply pharmacare-db --local"
   },
   "dependencies": {
     "@hono/node-server": "^1.13.7",
@@ -21,6 +18,7 @@
   "devDependencies": {
     "@types/node": "^22.10.0",
     "typescript": "^5.6.3",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "wrangler": "3.114.17"
   }
 }
