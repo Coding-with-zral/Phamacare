@@ -24,6 +24,10 @@ jobs:
       - run: npm ci --prefix frontend --ignore-scripts --no-audit --no-fund
       - run: npm ci --prefix backend --ignore-scripts --no-audit --no-fund
       - run: npm test --prefix frontend && npm run build --prefix frontend
+      - name: Use Workers native SPA fallback, not Pages rewrite
+        run: |
+          test "$(cat frontend/dist/_redirects)" = '/* /index.html 200'
+          rm frontend/dist/_redirects
       - name: Confirm static-only target and dry run
         run: |
           python - <<'PY'
