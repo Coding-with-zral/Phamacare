@@ -86,7 +86,7 @@ export default function Footer() {
             <h3 className="text-xs font-bold uppercase tracking-wider text-white mb-3">About PharmaCare</h3>
             <ul className="space-y-2 text-white/70">
               <li><Link to="/sell" className="hover:text-white transition-colors font-semibold text-clove">Sell on PharmaCare</Link></li>
-              <li><Link to="/shop" className="hover:text-white transition-colors">Licensed Kenyan Pharmacy</Link></li>
+              <li><Link to="/shop" className="hover:text-white transition-colors">Pharmacy Directory</Link></li>
               <li><Link to="/prescriptions" className="hover:text-white transition-colors">Prescription Policy</Link></li>
               <li><Link to="/" className="hover:text-white transition-colors">Terms of Service</Link></li>
             </ul>
@@ -94,15 +94,15 @@ export default function Footer() {
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-white mb-3">Payment &amp; Delivery</h3>
             <ul className="space-y-2 text-white/70">
-              <li>M-Pesa Express (STK Push)</li>
-              <li>Debit &amp; Credit Cards</li>
-              <li>Cash on Delivery</li>
-              <li>Free delivery over KSh 3,000</li>
+              <li>M-Pesa preference (not live)</li>
+              <li>Card preference (not live)</li>
+              <li>Cash on delivery preference (not arranged)</li>
+              <li>Delivery is not initiated</li>
             </ul>
           </div>
         </div>
         <div className="border-t border-white/10 text-center text-[11px] text-white/50 py-4 px-4">
-          © {new Date().getFullYear()} PharmaCare Kenya. Licensed online pharmacy delivering nationwide.
+          © {new Date().getFullYear()} PharmaCare Kenya. Pending-order pilot; no payment or dispatch.
         </div>
       </div>
     </footer>

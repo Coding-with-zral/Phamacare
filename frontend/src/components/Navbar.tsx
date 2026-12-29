@@ -37,7 +37,7 @@ export default function Navbar() {
         <div className="bg-clove text-white">
           <div className="max-w-[1200px] mx-auto px-4 h-8 flex items-center justify-between text-xs font-medium gap-4">
             <Link to="/shop" className="truncate hover:underline">
-              Free delivery on orders over KSh 3,000 across Kenya · Pay easily with M-Pesa
+              Pending order requests only · No payment or delivery integration
             </Link>
             <div className="flex items-center gap-3 shrink-0">
               <Link to={user?.role === 'pharmacy' ? '/seller' : '/sell'} className="font-bold hover:underline whitespace-nowrap">

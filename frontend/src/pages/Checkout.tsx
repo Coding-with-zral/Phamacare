@@ -7,7 +7,6 @@ export default function Checkout() {
   const { items, subtotal, refresh } = useCart();
   const navigate = useNavigate();
   const [address, setAddress] = useState('');
-  const [phone, setPhone] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('mpesa');
   const [prescriptions, setPrescriptions] = useState<any[]>([]);
   const [prescriptionId, setPrescriptionId] = useState('');
@@ -45,8 +44,8 @@ export default function Checkout() {
 
   async function placeOrder() {
     setError('');
-    if (needsRx && !prescriptionId) {
-      setError('Please select an approved prescription — this order contains prescription medicine.');
+    if (needsRx) {
+      setError('Prescription checkout is paused until medicine-specific pharmacist verification is available.');
       return;
     }
     setPlacing(true);
@@ -97,9 +96,9 @@ export default function Checkout() {
               </h2>
               {prescriptions.length === 0 ? (
                 <p className="text-sm text-[#B91C1C]">
-                  No approved prescriptions found.{' '}
+                  Prescription checkout is paused pending medicine-specific verification.{' '}
                   <Link to="/prescriptions" className="underline font-semibold">Upload one</Link>{' '}
-                  and wait for pharmacist approval before checking out.
+                  for review only; checkout cannot proceed yet.
                 </p>
               ) : (
                 <select className="input" value={prescriptionId} onChange={(e) => setPrescriptionId(e.target.value)}>
@@ -118,9 +117,9 @@ export default function Checkout() {
             </h2>
             <div className="space-y-2">
               {[
-                ['mpesa', 'M-Pesa Express (STK push to your phone)'],
-                ['card', 'Debit / Credit card'],
-                ['cod', 'Cash on delivery'],
+                ['mpesa', 'M-Pesa preference (payment not collected)'],
+                ['card', 'Card preference (payment not collected)'],
+                ['cod', 'Cash-on-delivery preference (delivery not arranged)'],
               ].map(([value, label]) => (
                 <label
                   key={value}
@@ -139,14 +138,7 @@ export default function Checkout() {
                   {label}
                 </label>
               ))}
-              {paymentMethod === 'mpesa' && (
-                <input
-                  className="input mt-2"
-                  placeholder="M-Pesa phone number (07XX XXX XXX)"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                />
-              )}
+              <p className="text-xs text-jumia-muted">Pending order request only. No payment is collected and no delivery is initiated.</p>
             </div>
           </div>
 
