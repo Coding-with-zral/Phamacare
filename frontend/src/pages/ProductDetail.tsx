@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
 import MedicineCard from '../components/MedicineCard';
+import { getMedicineImage } from '../utils/productImage';
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -16,12 +17,14 @@ export default function ProductDetail() {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
   const [reviewMsg, setReviewMsg] = useState('');
+  const [added, setAdded] = useState(false);
   const { addItem } = useCart();
   const { user } = useAuth();
   const { toggle, isInWishlist } = useWishlist();
   const navigate = useNavigate();
 
   useEffect(() => {
+    setMedicine(null);
     api.get(`/api/medicines/${id}`).then((d) => {
       setMedicine(d.medicine);
       setSimilar(d.similar || []);
@@ -32,14 +35,24 @@ export default function ProductDetail() {
     }).catch(() => {});
   }, [id]);
 
-  if (!medicine) return <div className="max-w-6xl mx-auto px-4 py-16">Loading…</div>;
+  if (!medicine) {
+    return (
+      <div className="max-w-[1200px] mx-auto px-4 py-8">
+        <div className="bg-white rounded shadow-sm p-8 text-sm text-jumia-muted">Loading product details…</div>
+      </div>
+    );
+  }
 
-  const finalPrice = medicine.price * (1 - (medicine.discount_percent || 0) / 100);
+  const discount = Number(medicine.discount_percent || 0);
+  const finalPrice = medicine.price * (1 - discount / 100);
   const liked = isInWishlist(medicine.id);
+  const imgSrc = getMedicineImage(medicine);
 
   async function handleAdd() {
     if (!user) return navigate('/login');
     await addItem(medicine.id, qty);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1500);
   }
 
   async function handleWishlist() {
@@ -64,119 +77,260 @@ export default function ProductDetail() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-10">
-      <div className="grid md:grid-cols-2 gap-10">
-        <div className="aspect-square bg-mist rounded-2xl flex items-center justify-center text-8xl">
-          {medicine.image_url ? (
-            <img src={medicine.image_url} alt={medicine.brand_name} className="w-full h-full object-cover rounded-2xl" />
-          ) : '💊'}
-        </div>
-        <div>
-          {medicine.requires_prescription ? (
-            <span className="inline-block text-xs font-medium text-sienna bg-sienna/10 px-3 py-1 rounded-full mb-3">Prescription required</span>
-          ) : (
-            <span className="inline-block text-xs font-medium text-clove2 bg-clove2/10 px-3 py-1 rounded-full mb-3">Over-the-counter</span>
-          )}
-          <h1 className="font-display text-3xl font-semibold">{medicine.brand_name}</h1>
-          {medicine.generic_name && <p className="text-ink/50 mb-2">{medicine.generic_name} · {medicine.strength}</p>}
-          <p className="text-sm text-ink/60 mb-4">{medicine.manufacturer} · {medicine.dosage_form}</p>
+    <div className="max-w-[1200px] mx-auto px-4 py-4 space-y-4">
+      {/* Breadcrumb */}
+      <div className="text-xs text-jumia-muted flex items-center gap-1.5">
+        <Link to="/" className="hover:text-clove">Home</Link>
+        <span>›</span>
+        <Link to="/shop" className="hover:text-clove">Shop</Link>
+        <span>›</span>
+        <span className="text-ink font-medium truncate">{medicine.brand_name}</span>
+      </div>
 
-          <div className="flex items-baseline gap-3 mb-4">
-            <span className="text-2xl font-semibold">KSh {finalPrice.toFixed(0)}</span>
-            {medicine.discount_percent > 0 && (
-              <span className="text-ink/40 line-through">KSh {medicine.price.toFixed(0)}</span>
+      {/* Main PDP grid */}
+      <div className="grid lg:grid-cols-4 gap-4 items-start">
+        <div className="lg:col-span-3 bg-white rounded shadow-sm p-5 grid md:grid-cols-2 gap-8">
+          <div className="aspect-square bg-white rounded border border-mist/60 flex items-center justify-center overflow-hidden p-4">
+            <img
+              src={imgSrc}
+              alt={medicine.brand_name}
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-contain"
+            />
+          </div>
+
+          <div className="flex flex-col">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold mb-1">
+                  {medicine.requires_prescription ? (
+                    <span className="text-[#B91C1C]">Prescription Required</span>
+                  ) : (
+                    <span className="text-clove2">Over-the-Counter (OTC)</span>
+                  )}
+                </p>
+                <h1 className="text-2xl font-bold text-ink leading-tight">
+                  {medicine.brand_name}
+                  {medicine.strength ? ` ${medicine.strength}` : ''}
+                </h1>
+              </div>
+              <button
+                onClick={handleWishlist}
+                className="p-2 rounded-full hover:bg-jumia-soft transition-colors shrink-0"
+                aria-label={liked ? 'Remove from wishlist' : 'Add to wishlist'}
+              >
+                <svg
+                  className={`w-5 h-5 ${liked ? 'text-clove fill-clove' : 'text-jumia-muted'}`}
+                  fill={liked ? 'currentColor' : 'none'}
+                  stroke="currentColor"
+                  strokeWidth={1.8}
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                </svg>
+              </button>
+            </div>
+
+            <p className="text-xs text-jumia-muted mt-1">
+              {[medicine.generic_name, medicine.manufacturer, medicine.dosage_form].filter(Boolean).join(' · ')}
+            </p>
+
+            {(reviewStats.count > 0 || medicine.rating > 0) && (
+              <div className="flex items-center gap-1.5 mt-2">
+                <span className="text-sm text-clove">
+                  {'★'.repeat(Math.round(reviewStats.count > 0 ? reviewStats.avg : medicine.rating))}
+                </span>
+                <span className="text-xs text-jumia-muted tabular-nums">
+                  {reviewStats.count > 0
+                    ? `${reviewStats.avg.toFixed(1)} (${reviewStats.count} verified reviews)`
+                    : `${Number(medicine.rating).toFixed(1)} rating`}
+                </span>
+              </div>
+            )}
+
+            <div className="border-t border-b border-mist py-3 my-4">
+              <div className="flex items-center gap-3">
+                <span className="text-2xl font-extrabold text-ink tabular-nums">
+                  KSh {Math.round(finalPrice).toLocaleString()}
+                </span>
+                {discount > 0 && (
+                  <>
+                    <span className="text-sm text-jumia-muted line-through tabular-nums">
+                      KSh {Math.round(medicine.price).toLocaleString()}
+                    </span>
+                    <span className="bg-jumia-soft text-clove text-xs font-bold px-2 py-0.5 rounded tabular-nums">
+                      -{discount}%
+                    </span>
+                  </>
+                )}
+              </div>
+              <p className="text-xs text-clove2 font-medium mt-1">
+                {medicine.stock_quantity > 0 ? `${medicine.stock_quantity} units in stock` : 'Out of stock'}
+              </p>
+            </div>
+
+            <p className="text-sm text-ink/80 mb-5 leading-relaxed">{medicine.description}</p>
+
+            <div className="flex items-center gap-3 mt-auto">
+              <div className="flex items-center border border-[#D4D4D8] rounded bg-white">
+                <button
+                  onClick={() => setQty(Math.max(1, qty - 1))}
+                  className="w-9 h-10 flex items-center justify-center hover:bg-parchment font-bold"
+                >
+                  −
+                </button>
+                <span className="w-8 text-center text-sm font-semibold tabular-nums">{qty}</span>
+                <button
+                  onClick={() => setQty(qty + 1)}
+                  className="w-9 h-10 flex items-center justify-center hover:bg-parchment font-bold"
+                >
+                  +
+                </button>
+              </div>
+              <button
+                onClick={handleAdd}
+                className={`flex-1 h-10 rounded font-bold text-xs uppercase tracking-wider text-white shadow-sm transition-colors ${
+                  added ? 'bg-clove2' : 'bg-clove hover:bg-jumia-hover'
+                }`}
+              >
+                {added ? 'Added to Cart' : 'Add to Cart'}
+              </button>
+            </div>
+
+            {medicine.requires_prescription === 1 && (
+              <p className="text-xs text-[#B91C1C] bg-[#FEF2F2] rounded p-3 mt-4">
+                Valid prescription required.{' '}
+                <Link to="/prescriptions" className="font-semibold underline">Upload your prescription</Link>{' '}
+                before completing checkout.
+              </p>
             )}
           </div>
-
-          {reviewStats.count > 0 && (
-            <div className="flex items-center gap-2 mb-4">
-              <span className="text-amber-500">{'★'.repeat(Math.round(reviewStats.avg))}</span>
-              <span className="text-sm text-ink/60">{reviewStats.avg.toFixed(1)} ({reviewStats.count} reviews)</span>
-            </div>
-          )}
-
-          <p className="mb-6 text-ink/80">{medicine.description}</p>
-
-          <div className="flex items-center gap-4 mb-6">
-            <div className="flex items-center border border-mist rounded-full">
-              <button onClick={() => setQty(Math.max(1, qty - 1))} className="px-4 py-2">−</button>
-              <span className="px-2">{qty}</span>
-              <button onClick={() => setQty(qty + 1)} className="px-4 py-2">+</button>
-            </div>
-            <button onClick={handleAdd} className="btn-primary flex-1">Add to cart</button>
-            <button onClick={handleWishlist} className="btn-secondary !px-4">
-              {liked ? '❤️' : '🤍'}
-            </button>
-          </div>
-
-          {medicine.requires_prescription === 1 && (
-            <p className="text-sm text-sienna bg-sienna/5 border border-sienna/20 rounded-lg p-3">
-              This medicine requires a valid prescription. You can upload one from your cart at checkout.
-            </p>
-          )}
-
-          <div className="mt-6 space-y-0">
-            {[
-              ['Uses', medicine.uses],
-              ['Dosage instructions', medicine.dosage_instructions],
-              ['Side effects', medicine.side_effects],
-              ['Warnings', medicine.warnings],
-              ['Storage conditions', medicine.storage_conditions],
-            ].filter(([, v]) => v).map(([label, value]) => (
-              <details key={label} className="border-t border-mist pt-4 mt-4">
-                <summary className="cursor-pointer font-medium">{label}</summary>
-                <p className="text-sm text-ink/70 mt-2">{value}</p>
-              </details>
-            ))}
-          </div>
         </div>
+
+        {/* Right delivery & safety sidebar */}
+        <aside className="bg-white rounded shadow-sm p-4 space-y-4">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-ink border-b border-mist pb-2">
+            Delivery &amp; Care
+          </h2>
+          <div className="space-y-3 text-xs">
+            <div className="border-b border-mist pb-3">
+              <p className="text-[11px] uppercase tracking-wider text-jumia-muted font-bold">Sold by</p>
+              {medicine.pharmacy_id && medicine.pharmacy_name ? (
+                <Link
+                  to={`/shop?pharmacy=${medicine.pharmacy_id}`}
+                  className="font-bold text-clove hover:underline block mt-0.5"
+                >
+                  {medicine.pharmacy_name}
+                </Link>
+              ) : (
+                <p className="font-bold text-ink mt-0.5">PharmaCare Official</p>
+              )}
+              {medicine.pharmacy_location && (
+                <p className="text-jumia-muted">{medicine.pharmacy_location}</p>
+              )}
+              {medicine.pharmacy_license && (
+                <p className="text-[11px] text-clove2 font-medium mt-0.5">PPB Lic: {medicine.pharmacy_license}</p>
+              )}
+            </div>
+            <div>
+              <p className="font-bold text-ink">Same-Day Nairobi Delivery</p>
+              <p className="text-jumia-muted">KSh 200 standard · Free over KSh 3,000</p>
+            </div>
+            <div>
+              <p className="font-bold text-ink">Pharmacist Verified</p>
+              <p className="text-jumia-muted">Dispensed by licensed PPB pharmacists</p>
+            </div>
+            <div>
+              <p className="font-bold text-ink">Flexible Payment</p>
+              <p className="text-jumia-muted">M-Pesa STK Push, Card, or Cash on Delivery</p>
+            </div>
+            <Link to="/interactions" className="block pt-2 border-t border-mist font-semibold text-clove hover:underline">
+              Check drug interactions →
+            </Link>
+          </div>
+        </aside>
       </div>
 
-      {/* Reviews Section */}
-      <div className="mt-16">
-        <h2 className="font-display text-2xl font-semibold mb-6">Customer Reviews</h2>
-        <div className="card p-6 mb-6">
-          <h3 className="font-medium mb-3">Write a review</h3>
-          <div className="flex items-center gap-2 mb-3">
-            <span className="text-sm text-ink/60">Rating:</span>
-            {[1, 2, 3, 4, 5].map((s) => (
-              <button key={s} onClick={() => setRating(s)} className={`text-2xl ${s <= rating ? 'text-amber-400' : 'text-ink/20'}`}>
-                ★
-              </button>
-            ))}
-          </div>
-          <textarea
-            className="input mb-3"
-            rows={3}
-            placeholder="Share your experience with this medicine (optional)"
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-          />
-          <button onClick={submitReview} className="btn-primary !py-2 text-sm">Submit Review</button>
-          {reviewMsg && <p className="text-sm mt-2 text-clove2">{reviewMsg}</p>}
-        </div>
-        <div className="space-y-4">
-          {reviews.length === 0 && <p className="text-ink/50">No reviews yet. Be the first!</p>}
-          {reviews.map((r) => (
-            <div key={r.id} className="card p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-amber-500">{'★'.repeat(r.rating)}</span>
-                <span className="text-sm font-medium">{r.reviewer_name}</span>
-                <span className="text-xs text-ink/40">{new Date(r.created_at).toLocaleDateString()}</span>
+      {/* Clinical Details Card */}
+      <section className="bg-white rounded shadow-sm p-5">
+        <h2 className="text-base font-bold text-ink border-b border-mist pb-3 mb-4">Product Details</h2>
+        <div className="grid md:grid-cols-2 gap-6 text-sm">
+          {[
+            ['Uses', medicine.uses],
+            ['Dosage Instructions', medicine.dosage_instructions],
+            ['Side Effects', medicine.side_effects],
+            ['Warnings', medicine.warnings],
+            ['Storage Conditions', medicine.storage_conditions],
+          ]
+            .filter(([, v]) => v)
+            .map(([label, value]) => (
+              <div key={label}>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-jumia-muted mb-1">{label}</h3>
+                <p className="text-ink/85 leading-relaxed">{value}</p>
               </div>
-              {r.comment && <p className="text-sm text-ink/70">{r.comment}</p>}
-            </div>
-          ))}
+            ))}
         </div>
-      </div>
+      </section>
+
+      {/* Customer Reviews */}
+      <section className="bg-white rounded shadow-sm p-5">
+        <h2 className="text-base font-bold text-ink border-b border-mist pb-3 mb-4">Verified Customer Reviews</h2>
+        <div className="grid md:grid-cols-3 gap-6">
+          <div className="md:col-span-1 space-y-3">
+            <p className="text-sm font-semibold text-ink">Write a review</p>
+            <div className="flex items-center gap-1">
+              {[1, 2, 3, 4, 5].map((s) => (
+                <button
+                  key={s}
+                  onClick={() => setRating(s)}
+                  className={`text-2xl ${s <= rating ? 'text-clove' : 'text-mist'}`}
+                >
+                  ★
+                </button>
+              ))}
+            </div>
+            <textarea
+              className="input"
+              rows={3}
+              placeholder="Share your experience (optional)"
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+            />
+            <button onClick={submitReview} className="btn-primary !py-2 text-xs uppercase tracking-wide">
+              Submit Review
+            </button>
+            {reviewMsg && <p className="text-xs text-clove2 font-medium">{reviewMsg}</p>}
+          </div>
+
+          <div className="md:col-span-2 space-y-3">
+            {reviews.length === 0 && (
+              <p className="text-sm text-jumia-muted">No reviews yet. Be the first to review this medicine.</p>
+            )}
+            {reviews.map((r) => (
+              <div key={r.id} className="border-b border-mist pb-3 last:border-b-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-sm text-clove">{'★'.repeat(r.rating)}</span>
+                  <span className="text-xs font-bold text-ink">{r.reviewer_name}</span>
+                  <span className="text-xs text-jumia-muted">{new Date(r.created_at).toLocaleDateString()}</span>
+                </div>
+                {r.comment && <p className="text-sm text-ink/80">{r.comment}</p>}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {similar.length > 0 && (
-        <div className="mt-16">
-          <h2 className="font-display text-2xl font-semibold mb-6">Similar medicines</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
-            {similar.map((m) => <MedicineCard key={m.id} medicine={m} />)}
+        <section className="bg-white rounded shadow-sm overflow-hidden">
+          <div className="px-4 py-3 border-b border-mist">
+            <h2 className="text-base font-bold text-ink">Customers also viewed</h2>
           </div>
-        </div>
+          <div className="p-3 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {similar.map((m) => (
+              <MedicineCard key={m.id} medicine={m} />
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );

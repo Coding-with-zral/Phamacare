@@ -77,7 +77,7 @@ export default function AdminMedicines() {
       <div className="flex gap-2 mb-6 overflow-x-auto">
         {tabs.map(([key, label]) => (
           <button key={key} onClick={() => setTab(key)}
-            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap ${tab === key ? 'bg-clove text-parchment' : 'bg-mist text-ink/70 hover:bg-mist/80'}`}>
+            className={`px-4 py-2 rounded text-sm font-medium whitespace-nowrap ${tab === key ? 'bg-clove text-white' : 'bg-mist text-ink/70 hover:bg-mist/80'}`}>
             {label}
           </button>
         ))}

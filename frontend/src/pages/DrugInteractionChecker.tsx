@@ -57,7 +57,7 @@ export default function DrugInteractionChecker() {
               onClick={() => toggle(drug)}
               className={`px-3 py-2 rounded-lg text-sm text-left transition-colors ${
                 selected.includes(drug)
-                  ? 'bg-clove text-parchment'
+                  ? 'bg-clove text-white'
                   : 'bg-mist hover:bg-mist/80 text-ink/70'
               }`}
             >
